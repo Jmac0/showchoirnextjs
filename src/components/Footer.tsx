@@ -67,14 +67,8 @@ export default function Footer({ pathData }: Props) {
           />
         </a>
       </div>
-      <p className="mb-0 flex self-center text-lightBlack">
+      <p className="flex self-center text-lightBlack">
         &copy; {date} Show Choir
-      </p>
-      {/* the company behind the site, on every page (Apple checks this to
-          verify the app's developer) */}
-      <p className="px-4 text-center text-sm text-lightBlack">
-        Show Choir is operated by UK Show Choir Ltd, registered in England and
-        Wales.
       </p>
     </section>
   );
