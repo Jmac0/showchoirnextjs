@@ -84,8 +84,8 @@ export function Hero({
 
           <div className="flex flex-col items-center lg:col-start-2 lg:items-start lg:self-start">
             <p className="mb-5 mt-0 max-w-2xl text-xl font-bold leading-snug text-white md:text-2xl">
-              Surrey&apos;s premier no-audition musical theatre choir. Come and
-              have some singing fun!
+              Surrey&apos;s premier no-audition musical theatre choir. Angela
+              will take you from scared to sing to centre stage!
             </p>
             <BookButton />
             {/* the free taster, printed as a theatre ticket */}
