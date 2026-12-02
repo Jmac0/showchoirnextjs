@@ -95,6 +95,11 @@ export function Hero({
           </div>
 
           <div className="flex flex-col items-center lg:col-start-2">
+            {/* the same promise as the live site's hero, under the photos so
+                Angela's name sits next to her picture */}
+            <p className="mb-5 mt-0 max-w-2xl text-xl font-bold leading-snug text-white md:text-2xl">
+              Angela will take you from scared to sing to centre stage!
+            </p>
             <BookButton />
             {/* the free taster, printed as a theatre ticket */}
             <div
