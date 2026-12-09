@@ -41,7 +41,11 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     (venue) => `venues/${venue.fields.slug}`
   );
 
-  const sitemap = generateSitemap([...pageSlugs, ...venueSlugs]);
+  // Pages built in the code rather than in Contentful, so Google is told
+  // about them too
+  const codePages = ["walton"];
+
+  const sitemap = generateSitemap([...pageSlugs, ...venueSlugs, ...codePages]);
 
   res.setHeader("Content-Type", "text/xml");
   res.write(sitemap);
