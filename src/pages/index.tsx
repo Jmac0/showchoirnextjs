@@ -68,7 +68,7 @@ export default function Home({
           name="description"
           content="Show Choir Surrey is a friendly, no audition musical theatre choir with rehearsals in Banstead, Leatherhead, Dorking, Cobham, West Byfleet and Walton-on-Thames. Book a free taster session today."
         />
-        <link rel="canonical" href="https://show-choir.co.uk/" />
+        <link rel="canonical" href="https://www.show-choir.co.uk/" />
         <link rel="icon" href="/favicon.ico" />
         {/* structured data - helps Google understand this is a choir
          serving multiple Surrey towns, for local search visibility */}
@@ -80,7 +80,7 @@ export default function Home({
               "@context": "https://schema.org",
               "@type": "MusicGroup",
               name: "Show Choir Surrey",
-              url: "https://show-choir.co.uk/",
+              url: "https://www.show-choir.co.uk/",
               description:
                 "A friendly, no audition musical theatre choir rehearsing across Surrey.",
               telephone: "+447957928099",

@@ -90,7 +90,7 @@ export default function Slug({ currentPage, pathData, venues, slug }: Props) {
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="canonical" href={`https://show-choir.co.uk/${slug}`} />
+        <link rel="canonical" href={`https://www.show-choir.co.uk/${slug}`} />
         {/*
          <link rel="icon" href="/favicon.ico" />
          */}

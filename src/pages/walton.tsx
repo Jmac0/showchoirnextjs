@@ -172,15 +172,15 @@ export default function Walton({
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="canonical" href="https://show-choir.co.uk/walton" />
+        <link rel="canonical" href="https://www.show-choir.co.uk/walton" />
         {/* What Facebook and WhatsApp show when the link is shared */}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://show-choir.co.uk/walton" />
+        <meta property="og:url" content="https://www.show-choir.co.uk/walton" />
         <meta
           property="og:image"
-          content="https://show-choir.co.uk/oklahoma.jpg"
+          content="https://www.show-choir.co.uk/oklahoma.jpg"
         />
       </Head>
 

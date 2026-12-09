@@ -78,7 +78,7 @@ export default function Venue({
         <meta name="description" content={pageDescription} />
         <link
           rel="canonical"
-          href={`https://show-choir.co.uk/venues/${slug}`}
+          href={`https://www.show-choir.co.uk/venues/${slug}`}
         />
         <script
           type="application/ld+json"
@@ -89,7 +89,7 @@ export default function Venue({
               "@type": "LocalBusiness",
               name: `Show Choir Surrey - ${location}`,
               description: pageDescription,
-              url: `https://show-choir.co.uk/venues/${slug}`,
+              url: `https://www.show-choir.co.uk/venues/${slug}`,
               telephone: "+447957928099",
               areaServed: { "@type": "Place", name: location },
               address: {
