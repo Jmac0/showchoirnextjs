@@ -1,4 +1,5 @@
 import Image, { StaticImageData } from "next/image";
+import Link from "next/link";
 import React from "react";
 
 import angelaChoirImage from "@/public/angela-choir.jpg";
@@ -121,6 +122,14 @@ export function Hero({
                 )}
               </div>
             </div>
+            {/* The Walton landing page is otherwise only reached from ads,
+                so this link also helps Google find it */}
+            <Link
+              href="/walton"
+              className="mt-6 text-lg font-bold text-lightGold underline underline-offset-4 hover:text-white md:text-xl"
+            >
+              ✦ New: our Walton-on-Thames choir – find out more
+            </Link>
           </div>
         </div>
       </section>
