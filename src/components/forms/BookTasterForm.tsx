@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import { ChoirOptions } from "@/src/components/forms/ChoirOptions";
+import { HolidayBanner } from "@/src/components/HolidayBanner";
 import { LoadingButton } from "@/src/components/LoadingButton";
 import { SparkleBurst } from "@/src/components/SparkleBurst";
 import { UserMessage } from "@/src/components/UserMessage";
@@ -187,9 +188,13 @@ const BookTasterFrom: React.FC<Props> = ({
         </a>
       </h3>
       <div className="flex w-full flex-col items-center">
-        {/* one column for the fields, so they line up - add a HolidayBanner
-            at the top when we're away */}
+        {/* one column for the banner and the fields, so they line up */}
         <div className="flex w-full max-w-md flex-col">
+          {/* Static for now - remove (or change) when the holiday is over */}
+          <HolidayBanner
+            className="w-full"
+            message="We are on holiday until 4th Jan, see you in 2027"
+          />
           <div className="flex w-full flex-col items-center">
             <div className="flex w-full min-w-0 flex-col">
               <label className="w-32 pt-3" htmlFor="firstName">
