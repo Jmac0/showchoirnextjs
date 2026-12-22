@@ -3,6 +3,7 @@ import { BLOCKS } from "@contentful/rich-text-types";
 import Head from "next/head";
 
 import heroImage from "@/public/oklahoma.jpg";
+import { Snowfall } from "@/src/components/Christmas";
 import { Hero } from "@/src/components/Hero";
 import { jsonLdScript } from "@/src/components/JsonLd";
 import { Nav } from "@/src/components/Navigation/Nav";
@@ -101,6 +102,7 @@ export default function Home({
       <MemberBenefits content={memberBenefitsTxt} venues={venues} />
       <Footer pathData={pathData} />
       <PhoneBookBar />
+      <Snowfall />
     </div>
   );
 }

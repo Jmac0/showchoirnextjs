@@ -1,0 +1,66 @@
+/* Christmas 2026 only: falling snow and snow on the cards of the home page.
+   To take it all off, delete this file and src/components/Christmas.tsx and
+   remove what imports them (search for "components/Christmas"). */
+
+/* The layer of falling snow, over the whole screen. pointer-events: none
+   lets every click and tap go through it to the page underneath.
+   z-10: below the phone booking bar (z-20) and the menu (z-30) */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  top: -5vh;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Down the screen, drifting gently from side to side on the way */
+@keyframes fall {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(15px, 27vh);
+  }
+  50% {
+    transform: translate(-10px, 55vh);
+  }
+  75% {
+    transform: translate(12px, 82vh);
+  }
+  100% {
+    transform: translate(0, 110vh);
+  }
+}
+
+/* A drift of snow sitting along the top edge of a card. The card needs
+   position: relative for it to sit there */
+.snowCap {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  /* a picture won't stretch between left and right on its own */
+  width: calc(100% - 28px);
+  height: 22px;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* People who have asked their phone or computer for less motion: no falling
+   snow (the snow on the cards stays, as it doesn't move) */
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}
