@@ -5,6 +5,7 @@ import React from "react";
 import angelaChoirImage from "@/public/angela-choir.jpg";
 import fringeImage from "@/public/fringe-steps.jpg";
 import logo from "@/public/logo.png";
+import { SnowCap } from "@/src/components/Christmas";
 import {
   BookButton,
   ScrollingBanner,
@@ -91,8 +92,9 @@ export function Hero({
             <BookButton />
             {/* the free taster, printed as a theatre ticket */}
             <div
-              className={`${styles.ticket} mt-7 w-full max-w-2xl px-7 py-3 text-center text-black`}
+              className={`${styles.ticket} relative mt-7 w-full max-w-2xl px-7 py-3 text-center text-black`}
             >
+              <SnowCap />
               <div className="border-y-2 border-dashed border-black/40 py-3">
                 <p className="m-0 text-xs font-bold uppercase leading-tight tracking-widest text-black/70">
                   Admit one
