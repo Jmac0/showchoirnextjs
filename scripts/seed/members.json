@@ -325,5 +325,28 @@
     "topUpDate": [],
     "active_member": true,
     "role": ""
+  },
+  {
+    "_note": "Apple App Review demo login (given to Apple in App Store Connect) - an ordinary active Direct Debit member. Keep it: reviewers use it for every app update",
+    "first_name": "App",
+    "last_name": "Reviewer",
+    "street_address": "1 Harmony Lane",
+    "county": "Surrey",
+    "town_city": "Dorking",
+    "post_code": "RH4 1AA",
+    "phone_number": "07700900099",
+    "email": "appreview@show-choir.co.uk",
+    "home_choir": "Dorking",
+    "age_confirm": true,
+    "consent": true,
+    "date_joined": "01-12-2026",
+    "membership_type": "DD",
+    "go_cardless_id": "CU000DUMMY0099",
+    "mandate": "MD000DUMMY0099",
+    "direct_debit_started": "01-12-2026",
+    "active_mandate": true,
+    "topUpDate": [],
+    "active_member": true,
+    "role": ""
   }
 ]
