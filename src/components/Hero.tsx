@@ -5,6 +5,7 @@ import React from "react";
 import angelaChoirImage from "@/public/angela-choir.jpg";
 import fringeImage from "@/public/fringe-steps.jpg";
 import logo from "@/public/logo.png";
+import { Fireworks, HappyNewYear } from "@/src/components/NewYear";
 import {
   BookButton,
   ScrollingBanner,
@@ -38,6 +39,7 @@ export function Hero({
         className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-black px-4 pb-16 pt-28 text-center lg:px-10 lg:pt-36"
       >
         <StageBackdrop image={bgImage} alt="image of choir signing" />
+        <Fireworks />
         {/* z-10: above the video and its tint, but below the menu drawer
             (Nav: z-30, its overlay z-[29], the menu button z-40) */}
         <Image
@@ -50,6 +52,7 @@ export function Hero({
             photos fill the left-hand column beside the words */}
         <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-x-10 gap-y-5 lg:grid-cols-2 lg:text-left">
           <div className="flex flex-col items-center lg:col-start-2 lg:items-start lg:self-end">
+            <HappyNewYear />
             <p className="m-0 rounded-full border border-lightGold bg-black/50 px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-lightGold md:px-4 md:text-base md:tracking-[0.2em]">
               No auditions. All welcome.
             </p>

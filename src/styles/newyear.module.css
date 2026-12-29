@@ -1,0 +1,118 @@
+/* New Year 2027 only: fireworks in the home page's hero and the "Happy
+   2027" sign. To take it all off, delete this file and
+   src/components/NewYear.tsx and remove what imports them (search for
+   "components/NewYear"). */
+
+/* The fireworks' sky: the whole hero, behind the words and photos (they
+   are z-10) but in front of the stage picture. pointer-events: none lets
+   every click and tap go through */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* One firework: a point in the sky. The rocket climbs to it, then the
+   sparks fly out from it. Each one repeats every 6.5 seconds */
+.firework {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.rocket,
+.spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation-duration: 6.5s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+/* A short bright streak rising from the bottom of the hero */
+.rocket {
+  width: 3px;
+  height: 14px;
+  margin-left: -1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(var(--colour), transparent);
+  animation-name: rise;
+  animation-timing-function: ease-out;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 1;
+    transform: translateY(var(--rise));
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  19%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* One spark: turned to its own angle, then shot outwards, fading as it
+   goes */
+.spark {
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 9999px;
+  background: var(--colour);
+  box-shadow: 0 0 6px 1px var(--colour);
+  animation-name: burst;
+  animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+
+@keyframes burst {
+  0%,
+  18% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(0) scale(1);
+  }
+  19% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(0) scale(1.4);
+  }
+  45% {
+    opacity: 0.9;
+    transform: rotate(var(--angle)) translateX(clamp(50px, 9vw, 110px))
+      scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(clamp(60px, 11vw, 130px))
+      scale(0.5);
+  }
+}
+
+/* The "Happy New Year 2027" sign: gold-edged like the site's cards, with
+   a soft gold glow */
+.sign {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 2rem 0.5rem;
+  border: 2px solid rgb(222, 204, 120);
+  border-radius: 1.5rem;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 30px rgba(222, 204, 120, 0.45);
+}
+
+/* People who have asked their phone or computer for less motion: no
+   fireworks (the sign stays) */
+@media (prefers-reduced-motion: reduce) {
+  .sky {
+    display: none;
+  }
+}
