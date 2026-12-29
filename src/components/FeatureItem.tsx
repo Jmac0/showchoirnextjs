@@ -3,7 +3,6 @@ import React from "react";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown/lib/ast-to-react";
 
-import { SnowCap } from "@/src/components/Christmas";
 import styles from "@/src/styles/stage.module.css";
 
 type Props = {
@@ -40,8 +39,7 @@ const markdownComponents: Components = {
 // A card with a round picture and words from Contentful
 export default function FeatureItem({ text, image, imageDescription }: Props) {
   return (
-    <article className="relative flex flex-col items-center rounded-3xl border-2 border-lightGold bg-lightBlack p-7 text-center transition hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(222,204,120,0.45)]">
-      <SnowCap />
+    <article className="flex flex-col items-center rounded-3xl border-2 border-lightGold bg-lightBlack p-7 text-center transition hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(222,204,120,0.45)]">
       <Image
         className="mb-5 h-44 w-44 object-contain"
         width={220}

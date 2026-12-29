@@ -3,7 +3,6 @@ import React from "react";
 
 import brolliesImage from "@/public/brollies.png";
 import stageImage from "@/public/glitter-from-sky.png";
-import { SnowCap } from "@/src/components/Christmas";
 import styles from "@/src/styles/stage.module.css";
 
 import { extractListItemsFromContentful } from "../lib/helpers/extractListItemsFromContent";
@@ -26,8 +25,7 @@ export default function MemberBenefits({ content, venues = [] }: Props) {
     <>
       <section className="w-full bg-lightBlack px-4 py-16 md:px-10 md:py-24">
         {/* laid out like a page from a theatre programme */}
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-10 rounded-3xl border-4 border-double border-lightGold bg-black p-6 md:p-12 lg:flex-row">
-          <SnowCap />
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-10 rounded-3xl border-4 border-double border-lightGold bg-black p-6 md:p-12 lg:flex-row">
           <Image
             src={stageImage}
             alt="The whole choir with arms raised under a shower of gold confetti"

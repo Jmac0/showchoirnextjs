@@ -4,7 +4,6 @@ import Head from "next/head";
 import { useEffect, useState } from "react";
 
 import heroImage from "@/public/oklahoma.jpg";
-import { Snowfall } from "@/src/components/Christmas";
 import { Hero } from "@/src/components/Hero";
 import { Nav } from "@/src/components/Navigation/Nav";
 import { PhoneBookBar } from "@/src/components/StageElements";
@@ -117,7 +116,6 @@ export default function Home({
       <MemberBenefits content={memberBenefitsTxt} venues={venues} />
       <Footer pathData={pathData} />
       <PhoneBookBar />
-      <Snowfall />
     </div>
   );
 }
