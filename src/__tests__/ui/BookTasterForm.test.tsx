@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { rest } from "msw";
 
+import { BookedTaster } from "@/src/components/forms/BookedTaster";
 import BookTasterForm from "@/src/components/forms/BookTasterForm";
 import { server } from "@/src/mocks/server";
 import { mockVenues } from "@/src/mocks/venues";
@@ -39,7 +40,9 @@ describe("Book Taster Form Component", () => {
     await user.selectOptions(dropdown, ["Banstead"]);
     await user.click(submitButton);
 
-    const alert = await screen.findByText("Your mock session is booked");
+    // the "you're booked" panel takes the form's place
+    await screen.findByRole("heading", { name: /see you at show choir/i });
+    const alert = screen.getByText("Your mock session is booked");
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveClass("border-green-600 bg-green-300 text-green-600");
   });
@@ -85,19 +88,20 @@ it(
       name: /choose a choir/i,
     });
 
-    await user.type(firstNameInput, "ab");
+    // just spaces isn't a name
+    await user.type(firstNameInput, "  ");
 
-    await user.type(lastNameInput, "ab");
+    await user.type(lastNameInput, "  ");
     await user.type(emailInput, "ab");
     await user.type(optionInput, "option 1");
 
     await user.click(submitButton);
     const firstNameValidationAlert = await screen.findByText(
-      /first name be at least 3 characters long/i
+      /please enter your first name/i
     );
 
     const lastNameValidationAlert = screen.getByText(
-      /last name must be at least 3 characters long/i
+      /please enter your last name/i
     );
 
     const emailValidationAlert = screen.getByText(
@@ -106,14 +110,14 @@ it(
     expect(firstNameValidationAlert).toBeInTheDocument();
     expect(lastNameValidationAlert).toBeInTheDocument();
     expect(emailValidationAlert).toBeInTheDocument();
-    expect(firstNameInput).toHaveValue("ab");
-    expect(lastNameInput).toHaveValue("ab");
+    expect(firstNameInput).toHaveValue("  ");
+    expect(lastNameInput).toHaveValue("  ");
     expect(emailInput).toHaveValue("ab");
   }
 );
 
 it("should display the correct error message when the user request to book a session is rejected", async () => {
-  server.resetHandlers(
+  server.use(
     rest.post(
       "http://localhost/api/mailchimp/bookTasterSession",
       (req, res, ctx) => {
@@ -147,6 +151,23 @@ it("should display the correct error message when the user request to book a ses
   expect(alert).toHaveClass("border-red-900 bg-red-400 text-red-900");
 });
 
+describe("Holiday notice", () => {
+  afterEach(() => jest.restoreAllMocks());
+  const at = (now: string) => {
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse(now));
+    render(<BookTasterForm venues={mockVenues} />);
+    return screen.queryByText(/we are on holiday until 4th Jan/i);
+  };
+
+  it("shows during the Christmas break", () => {
+    expect(at("2027-01-03T23:00:00Z")).toBeInTheDocument();
+  });
+
+  it("goes by itself on 4th January", () => {
+    expect(at("2027-01-04T00:00:01Z")).toBeNull();
+  });
+});
+
 it("pre-selects the choir it's given (e.g. on a venue's own page)", async () => {
   render(<BookTasterForm venues={mockVenues} defaultChoir="Leatherhead" />);
   const dropdown = screen.getByRole("combobox");
@@ -154,4 +175,67 @@ it("pre-selects the choir it's given (e.g. on a venue's own page)", async () => 
   await waitFor(() => expect(dropdown).toHaveValue("Leatherhead"));
   // and its day, time and address are shown straight away
   expect(screen.getByText("Leatherhead Choir")).toBeInTheDocument();
+});
+
+describe("Once a taster is booked", () => {
+  const book = async (firstName = "Jo", lastName = "Ng") => {
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/^first name/i), firstName);
+    await user.type(screen.getByLabelText(/^last name/i), lastName);
+    await user.type(screen.getByLabelText(/^email/i), "jo@example.com");
+    await user.selectOptions(screen.getByLabelText("Location *"), "Banstead");
+    await user.click(await screen.findByRole("button", { name: /^book now/i }));
+    return user;
+  };
+
+  it("accepts two-letter names, and says when to come", async () => {
+    render(<BookTasterForm venues={mockVenues} />);
+    await book();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "See you at Show Choir Banstead!",
+      })
+    ).toHaveFocus();
+    expect(screen.getByText("Mondays, 8pm - 9:30pm")).toBeInTheDocument();
+    // no date: it might be a holiday, which this site doesn't know about
+    expect(screen.queryByRole("link", { name: "Google" })).toBeNull();
+  });
+
+  it("offers a new choir's opening night for the calendar", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2027-01-05T12:00:00Z"));
+    render(
+      <BookedTaster
+        choir="Walton on Thames"
+        venue={{
+          ...mockVenues[0],
+          location: "Show Choir Walton on Thames",
+          choirDayOfWeek: "Tuesday",
+        }}
+        message="Booked"
+        onBookAnother={jest.fn()}
+      />
+    );
+    expect(screen.getByText("Tuesday 19th January")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Google" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("20270119T200000Z")
+    );
+    jest.useRealTimers();
+  });
+
+  it("goes back to an empty form to book another", async () => {
+    render(<BookTasterForm venues={mockVenues} />);
+    const user = await book();
+    await user.click(
+      await screen.findByRole("button", { name: "Book another taster" })
+    );
+    expect(screen.getByLabelText(/^first name/i)).toHaveValue("");
+    expect(screen.queryByText("Your mock session is booked")).toBeNull();
+    // and a second booking works too
+    await book("Al", "Li");
+    expect(
+      await screen.findByRole("heading", { name: /see you at show choir/i })
+    ).toBeInTheDocument();
+  });
 });

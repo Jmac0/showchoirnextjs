@@ -17,14 +17,11 @@ const postCodeRegex = /^[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}$/i;
 const schema = yup
   .object()
   .shape({
-    firstName: yup
-      .string()
-      .required("Please enter your first name")
-      .min(3, "MUST be at least 3 characters long"),
+    firstName: yup.string().trim().required("Please enter your first name"),
     lastName: yup
       .string()
+      .trim()
       .required("Please enter your last name")
-      .min(3, "MUST be at least 3 characters long")
       /* compare  first and last name fields */
       .test(
         "match",

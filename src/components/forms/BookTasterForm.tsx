@@ -1,14 +1,16 @@
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
-import { BLOCKS } from "@contentful/rich-text-types";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
+import {
+  addressFormatOptions,
+  BookedTaster,
+} from "@/src/components/forms/BookedTaster";
 import { ChoirOptions } from "@/src/components/forms/ChoirOptions";
 import { HolidayBanner } from "@/src/components/HolidayBanner";
 import { LoadingButton } from "@/src/components/LoadingButton";
-import { SparkleBurst } from "@/src/components/SparkleBurst";
 import { UserMessage } from "@/src/components/UserMessage";
 import useHttp from "@/src/hooks/useHttp";
 import { adTrackingFields } from "@/src/lib/cookieConsent";
@@ -23,15 +25,8 @@ type Props = {
   defaultChoir?: string;
 };
 
-// renders paragraphs as spans (not <p>) so the address text isn't overridden
-// by the global `p { text-gray-300; leading-7 }` rule in global.css
-const addressFormatOptions = {
-  renderNode: {
-    [BLOCKS.PARAGRAPH]: (_node: unknown, children: React.ReactNode) => (
-      <span className="block">{children}</span>
-    ),
-  },
-};
+// January, so UK time is the same as UTC
+const HOLIDAY_ENDS = Date.parse("2027-01-04T00:00:00Z");
 
 const BookTasterFrom: React.FC<Props> = ({
   className = "",
@@ -41,14 +36,11 @@ const BookTasterFrom: React.FC<Props> = ({
   const schema = yup
     .object()
     .shape({
-      firstName: yup
-        .string()
-        .required("Please enter your first name")
-        .min(3, "First name be at least 3 characters long"),
+      firstName: yup.string().trim().required("Please enter your first name"),
       lastName: yup
         .string()
+        .trim()
         .required("Please enter your last name")
-        .min(3, "Last name must be at least 3 characters long")
         /* compare first and last name fields */
         .test(
           "match",
@@ -87,6 +79,7 @@ const BookTasterFrom: React.FC<Props> = ({
     setLoading,
     sendRequest,
     showUserMessage,
+    setShowUserMessage,
     isErrorMessage,
     responseData,
   } = useHttp({
@@ -125,7 +118,18 @@ const BookTasterFrom: React.FC<Props> = ({
   // person could fill it in (bots submit instantly)
   const shownAt = useRef(Date.now());
 
+  // Checked in the browser, as the page is built in advance. Goes by itself
+  // when the holiday ends (this can then be deleted)
+  const [onHoliday, setOnHoliday] = useState(false);
+  useEffect(() => setOnHoliday(Date.now() < HOLIDAY_ENDS), []);
+
+  // the choir being booked: the form clears itself once it's gone through, so
+  // the "you're booked" panel couldn't read it from there
+  const bookingChoir = useRef("");
+  const [bookedChoir, setBookedChoir] = useState<string | null>(null);
+
   const submitForm = async (data: FormValues) => {
+    bookingChoir.current = data.location;
     setLoading(true);
     await sendRequest({
       ...data,
@@ -136,12 +140,10 @@ const BookTasterFrom: React.FC<Props> = ({
       setLoading(false);
     };
   };
-  // a little fanfare when a booking goes through: responseData is set
-  // once per finished request, so each successful booking bursts again
-  const [sparkleBurst, setSparkleBurst] = useState(0);
+  // responseData is set once per finished request
   useEffect(() => {
     if (responseData && !isErrorMessage) {
-      setSparkleBurst((burst) => burst + 1);
+      setBookedChoir(bookingChoir.current);
     }
   }, [responseData, isErrorMessage]);
 
@@ -158,8 +160,28 @@ const BookTasterFrom: React.FC<Props> = ({
       });
     }
   }, [reset, isErrorMessage, isSubmitSuccessful, defaultChoir]);
+
+  if (bookedChoir !== null) {
+    return (
+      <BookedTaster
+        className={className}
+        choir={bookedChoir}
+        venue={venues.find(
+          (venue) => choirName(venue.location) === bookedChoir
+        )}
+        message={message}
+        onBookAnother={() => {
+          setShowUserMessage(false);
+          setBookedChoir(null);
+        }}
+      />
+    );
+  }
+
   return (
     <form
+      // our own messages under each box, not the browser's pop-ups
+      noValidate
       className={`show-form mb-8 flex w-full  flex-col items-center justify-evenly rounded-md border-2 border-lightGold  bg-gradient-to-br from-lightBlack/75 to-black/75 p-5 text-gray-50 ${className}`}
       onSubmit={handleSubmit(submitForm)}
     >
@@ -177,24 +199,25 @@ const BookTasterFrom: React.FC<Props> = ({
         />
       </div>
       <h2 className="self-center p-0 md:mb-3 ">
-        Book Your Free Taster Session
+        Book your free taster session
       </h2>
-      <h3 className="self-center">
+      {/* a line of text, not a heading. The link uses the international
+          number with no spaces, which every phone dials correctly */}
+      <p className="self-center text-xl font-bold">
         Or call Angela on{" "}
-        {/* the international number with no spaces, which every phone
-            dials correctly */}
         <a className="text-yellow-50" href="tel:+447957928099">
           07957 928099
         </a>
-      </h3>
+      </p>
       <div className="flex w-full flex-col items-center">
         {/* one column for the banner and the fields, so they line up */}
         <div className="flex w-full max-w-md flex-col">
-          {/* Static for now - remove (or change) when the holiday is over */}
-          <HolidayBanner
-            className="w-full"
-            message="We are on holiday until 4th Jan, see you in 2027"
-          />
+          {onHoliday && (
+            <HolidayBanner
+              className="w-full"
+              message="We are on holiday until 4th Jan, see you in 2027"
+            />
+          )}
           <div className="flex w-full flex-col items-center">
             <div className="flex w-full min-w-0 flex-col">
               <label className="w-32 pt-3" htmlFor="firstName">
@@ -214,6 +237,7 @@ const BookTasterFrom: React.FC<Props> = ({
                 className="w-full rounded py-2 pl-2 text-base text-black"
                 type="text"
                 id="firstName"
+                autoComplete="given-name"
                 {...register("firstName")}
               />
             </div>
@@ -238,6 +262,7 @@ const BookTasterFrom: React.FC<Props> = ({
                 className="w-full rounded py-2 pl-2 text-base text-black"
                 type="text"
                 id="lastName"
+                autoComplete="family-name"
                 {...register("lastName")}
               />
             </div>
@@ -261,8 +286,9 @@ const BookTasterFrom: React.FC<Props> = ({
 
               <input
                 className="w-full rounded py-2 pl-2 text-base text-black"
-                type="text"
+                type="email"
                 id="email"
+                autoComplete="email"
                 {...register("email")}
               />
             </div>
@@ -313,9 +339,10 @@ const BookTasterFrom: React.FC<Props> = ({
       {/* venue details - only shown once a choir has been chosen */}
       {selectedVenue && (
         <div className="my-3 flex h-52 w-full flex-col items-center justify-center rounded-md border border-lightGold bg-slate-400/20 p-3 text-sm text-gray-100">
-          <h2 className="m-0 p-0 font-semibold">
+          {/* a label for the details below, not a heading in the page */}
+          <p className="m-0 p-0 text-2xl font-semibold">
             {choirName(selectedVenue.location)} Choir
-          </h2>
+          </p>
           <address className="content-center text-center font-bold not-italic leading-snug">
             {selectedVenue.choirDayOfWeek} {selectedVenue.time}
             {documentToReactComponents(
@@ -325,9 +352,7 @@ const BookTasterFrom: React.FC<Props> = ({
           </address>
         </div>
       )}
-      <LoadingButton disabled={false} text="Book Now" loading={loading}>
-        <SparkleBurst burst={sparkleBurst} />
-      </LoadingButton>
+      <LoadingButton disabled={false} text="Book Now" loading={loading} />
       {/*
        Show the User message component if there is a message
        */}

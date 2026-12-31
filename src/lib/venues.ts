@@ -33,6 +33,13 @@ export const choirStartDate = (location: string, now = new Date()) => {
   return start && now < start.at ? start.date : null;
 };
 
+// The same day as a date ("2027-01-19"), or null for a choir with no opening
+// day set. For working out the first rehearsal someone can come to
+export const choirOpensOn = (location: string) => {
+  const start = CHOIR_STARTS[choirName(location)];
+  return start ? start.at.toISOString().slice(0, 10) : null;
+};
+
 // What to say about when a choir starts, or null if it's already running
 export const choirStartText = (location: string, now = new Date()) => {
   const date = choirStartDate(location, now);

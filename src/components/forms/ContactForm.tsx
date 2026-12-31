@@ -23,14 +23,14 @@ const ContactFrom: React.FC = () => {
     .shape({
       firstName: yup
         .string()
+        .trim()
         .required("Please enter your first name")
-        .min(3, "First name be at least 3 characters long")
         .max(MAX_NAME_LENGTH, "First name is too long")
         .test("no-links", LINK_MESSAGE, noLinks),
       lastName: yup
         .string()
+        .trim()
         .required("Please enter your last name")
-        .min(3, "Last name must be at least 3 characters long")
         .max(MAX_NAME_LENGTH, "Last name is too long")
         .test("no-links", LINK_MESSAGE, noLinks)
         /* compare first and last name fields */
@@ -124,6 +124,8 @@ const ContactFrom: React.FC = () => {
   }, [reset, isErrorMessage, isSubmitSuccessful]);
   return (
     <form
+      // our own messages under each box, not the browser's pop-ups
+      noValidate
       className="show-form flex w-full flex-col justify-evenly rounded-md border-2 border-lightGold bg-gradient-to-br from-lightBlack/75 to-black/75 p-5 text-gray-50 "
       onSubmit={handleSubmit(submitForm)}
     >
@@ -158,6 +160,7 @@ const ContactFrom: React.FC = () => {
             className="w-full rounded pl-1 text-sm text-black"
             type="text"
             id="firstName"
+            autoComplete="given-name"
             {...register("firstName")}
           />
         </div>
@@ -179,6 +182,7 @@ const ContactFrom: React.FC = () => {
             className="w-full rounded pl-1 text-sm text-black"
             type="text"
             id="lastName"
+            autoComplete="family-name"
             {...register("lastName")}
           />
         </div>
@@ -200,8 +204,9 @@ const ContactFrom: React.FC = () => {
 
           <input
             className="w-full rounded pl-1 text-sm text-black"
-            type="text"
+            type="email"
             id="email"
+            autoComplete="email"
             {...register("email")}
           />
         </div>

@@ -177,6 +177,7 @@ export async function getStaticProps() {
     googleMap: venue.fields.googleMap,
     order: venue.fields.order,
     time: venue.fields.time,
+    parking: venue.fields.parking,
     slug: venue.fields.slug,
   }));
 

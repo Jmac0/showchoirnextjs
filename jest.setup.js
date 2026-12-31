@@ -25,3 +25,6 @@ afterEach(() => server.resetHandlers());
 
 // Clean up after the tests are finished.
 afterAll(() => server.close());
+
+// The test browser can't scroll, and says so noisily
+if (typeof window !== "undefined") window.scrollTo = jest.fn();
