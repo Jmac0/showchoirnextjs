@@ -20,6 +20,7 @@ import {
 } from "@/src/components/ChoirSections";
 import Footer from "@/src/components/Footer";
 import BookTasterFrom from "@/src/components/forms/BookTasterForm";
+import { GoogleReviews } from "@/src/components/GoogleReviews";
 import { jsonLdScript } from "@/src/components/JsonLd";
 import { Nav } from "@/src/components/Navigation/Nav";
 import { PageMeta } from "@/src/components/PageMeta";
@@ -389,6 +390,8 @@ export default function Venue({
         <ChoirQuestions questions={questions} />
 
         <OtherChoirs venues={venues ?? []} currentSlug={slug} />
+
+        <GoogleReviews town={town} />
 
         {/* ---------- Booking form ---------- */}
         <section
