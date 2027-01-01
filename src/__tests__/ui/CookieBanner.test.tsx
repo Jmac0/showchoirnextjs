@@ -16,7 +16,7 @@ jest.mock("next/router", () => ({
 }));
 
 const clearCookies = () => {
-  ["show_choir_cookie_choice", "_fbp", "_fbc"].forEach((name) => {
+  ["show_choir_cookie_choice_2", "_fbp", "_fbc"].forEach((name) => {
     document.cookie = `${name}=; Max-Age=0; Path=/`;
   });
 };
@@ -55,8 +55,16 @@ describe("CookieBanner", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("asks again if they only answered the old question, about Meta", () => {
+    document.cookie = "show_choir_cookie_choice=accepted; Path=/";
+    render(<CookieBanner />);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(getCookieChoice()).toBeNull();
+    document.cookie = "show_choir_cookie_choice=; Max-Age=0; Path=/";
+  });
+
   it("opens again from Cookie settings after a choice", async () => {
-    document.cookie = "show_choir_cookie_choice=rejected; Path=/";
+    document.cookie = "show_choir_cookie_choice_2=rejected; Path=/";
     render(<CookieBanner />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     act(() => openCookieSettings());
@@ -89,13 +97,13 @@ describe("adTrackingFields", () => {
   });
 
   it("sends nothing after Reject", () => {
-    document.cookie = "show_choir_cookie_choice=rejected; Path=/";
+    document.cookie = "show_choir_cookie_choice_2=rejected; Path=/";
     document.cookie = "_fbp=fb.1.1.1; Path=/";
     expect(adTrackingFields()).toEqual({});
   });
 
   it("sends consent and Meta's cookies after Accept", () => {
-    document.cookie = "show_choir_cookie_choice=accepted; Path=/";
+    document.cookie = "show_choir_cookie_choice_2=accepted; Path=/";
     document.cookie = "_fbp=fb.1.1.1; Path=/";
     expect(adTrackingFields()).toMatchObject({
       metaConsent: true,

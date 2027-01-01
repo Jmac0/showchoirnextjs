@@ -1,3 +1,4 @@
+import { DaysOff } from "@/src/lib/calendarEvent";
 import dbConnect from "@/src/lib/dbConnect";
 import { CurrentHoliday, HolidayRow } from "@/src/lib/holidaysShared";
 import Holidays from "@/src/lib/models/holiday";
@@ -32,6 +33,16 @@ export async function currentHoliday(
     .sort({ back_on: -1 })
     .lean();
   return holiday ? { back_on: holiday.back_on } : null;
+}
+
+// Holidays on now or still to come, soonest first: the days a taster booked
+// today can't be for (the "Add to calendar" buttons, lib/calendarEvent.ts)
+export async function daysOffAhead(today = ukDate()): Promise<DaysOff[]> {
+  await dbConnect();
+  const holidays = await Holidays.find({ back_on: { $gt: today } })
+    .sort({ start: 1 })
+    .lean();
+  return holidays.map((h) => ({ start: h.start, back_on: h.back_on }));
 }
 
 // True for a real calendar date as "YYYY-MM-DD" (not e.g. 2026-02-30)

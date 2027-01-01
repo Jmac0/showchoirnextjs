@@ -4,7 +4,14 @@
 // Quote marks are optional (they're added on the page). A line with no name
 // is shown without one. Browser-safe.
 
-export type Testimonial = { quote: string; name: string | null };
+import { choirName } from "@/src/lib/venues";
+
+export type Testimonial = {
+  quote: string;
+  name: string | null;
+  // whose choir, where quotes from several are shown together (home page)
+  town?: string;
+};
 
 export function parseTestimonials(text?: string | null): Testimonial[] {
   if (!text) return [];
@@ -21,4 +28,18 @@ export function parseTestimonials(text?: string | null): Testimonial[] {
       return { quote, name: match ? match[2].trim() : null };
     })
     .filter((testimonial) => testimonial.quote);
+}
+
+// For the home page: the first quote from each choir that has any, in the
+// order the choirs are set in Contentful
+export function oneQuotePerChoir(
+  venues: { location: string; order: number; testimonials?: string | null }[]
+): Testimonial[] {
+  return [...venues]
+    .sort((a, b) => a.order - b.order)
+    .flatMap(({ location, testimonials }) =>
+      parseTestimonials(testimonials)
+        .slice(0, 1)
+        .map((quote) => ({ ...quote, town: choirName(location) }))
+    );
 }

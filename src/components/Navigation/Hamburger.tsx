@@ -11,7 +11,7 @@ export default function Hamburger({ handleClick, open }: Props) {
       type="button"
       onClick={handleClick}
       className={`absolute top-2 z-40 m-4 flex h-12 w-12 flex-col content-center items-center justify-between
-        md:hidden
+        lg:hidden
         `}
     >
       <div

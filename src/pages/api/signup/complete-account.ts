@@ -84,7 +84,9 @@ export default async function completeAccount(
         last_name: text(body.lastName),
         street_address: text(body.streetAddress),
         town_city: text(body.townOrCity),
-        county: text(body.county),
+        // The form no longer asks for a county, so keep the one from
+        // GoCardless rather than blanking it
+        ...(text(body.county) && { county: text(body.county) }),
         post_code: text(body.postCode),
         phone_number: text(body.phoneNumber),
         home_choir: text(body.homeChoir),

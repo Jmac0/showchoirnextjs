@@ -17,6 +17,7 @@ import {
 import { formatOptions } from "@/src/lib/contentfulFormatOptions";
 import { withoutUndefined } from "@/src/lib/staticProps";
 import { organizationJsonLd } from "@/src/lib/structuredData";
+import { oneQuotePerChoir, Testimonial } from "@/src/lib/testimonials";
 import { choirNames, listOfTowns } from "@/src/lib/venues";
 import styles from "@/src/styles/stage.module.css";
 
@@ -46,6 +47,7 @@ type Props = {
   pathData: [{ slug: string; displayText: string; order: number }];
   heroList: { data: object; content: []; nodeType: BLOCKS.DOCUMENT };
   venues: VenueType[];
+  testimonials: Testimonial[];
 };
 export default function Home({
   heroTextOne,
@@ -55,6 +57,7 @@ export default function Home({
   memberBenefits,
   heroList,
   venues,
+  testimonials,
 }: Props) {
   // Contentful's rich text turned into page text while the page is built, so
   // it's in the HTML that search engines and AI tools read (most of them don't
@@ -98,7 +101,11 @@ export default function Home({
         <Nav pathData={pathData} />
       </section>
       <FeatureBar featureData={featureData} />
-      <MemberBenefits content={memberBenefitsTxt} venues={venues} />
+      <MemberBenefits
+        content={memberBenefitsTxt}
+        venues={venues}
+        testimonials={testimonials}
+      />
       <Footer pathData={pathData} />
       <PhoneBookBar />
     </div>
@@ -162,6 +169,7 @@ export async function getStaticProps() {
     googleMap: venue.fields.googleMap,
     order: venue.fields.order,
     time: venue.fields.time,
+    parking: venue.fields.parking,
     slug: venue.fields.slug,
   }));
 
@@ -174,6 +182,9 @@ export async function getStaticProps() {
       heroList,
       heroTextOne,
       venues,
+      testimonials: oneQuotePerChoir(
+        venueResponse.items.map((venue) => venue.fields)
+      ),
     }),
     revalidate: CONTENTFUL_REVALIDATE_SECONDS,
   };

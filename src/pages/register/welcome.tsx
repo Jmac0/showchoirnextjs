@@ -190,7 +190,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     lastName: member.last_name || "",
     streetAddress: member.street_address || "",
     townOrCity: member.town_city || "",
-    county: member.county || "",
     postCode: member.post_code || "",
     phoneNumber: ukPhone(member.phone_number),
     email,

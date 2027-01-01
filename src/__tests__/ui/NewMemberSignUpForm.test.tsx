@@ -25,7 +25,7 @@ describe("NewMemberSignUpForm", () => {
     expect(screen.getByLabelText(/^last name */i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^street address */i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^town\/city */i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^county */i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^county/i)).toBeNull();
     expect(screen.getByLabelText(/^post Code */i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^phone number */i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^email */i)).toBeInTheDocument();
@@ -57,7 +57,6 @@ describe("NewMemberSignUpForm", () => {
     const lastNameInput = screen.getByLabelText(/^last name */i);
     const streetInput = screen.getByLabelText(/^street address */i);
     const townInput = screen.getByLabelText(/^town\/city */i);
-    const countyInput = screen.getByLabelText(/^county */i);
     const postCodeInput = screen.getByLabelText(/^post Code */i);
     const phoneInput = screen.getByLabelText(/^phone number */i);
     const emailInput = screen.getByLabelText(/^email */i);
@@ -70,7 +69,6 @@ describe("NewMemberSignUpForm", () => {
     await user.type(lastNameInput, "Smith");
     await user.type(streetInput, "1 The Street");
     await user.type(townInput, "Town");
-    await user.type(countyInput, "Home County");
     await user.type(postCodeInput, "SW14AG");
     await user.type(phoneInput, "07976942976");
     await user.type(emailInput, "test@test.com");
@@ -132,7 +130,7 @@ describe("NewMemberSignUpForm", () => {
     );
     const button = screen.getByRole("button", { name: /next/i });
     await user.click(button);
-    expect(await screen.findAllByRole("alert")).toHaveLength(12);
+    expect(await screen.findAllByRole("alert")).toHaveLength(11);
     expect(mockHandleSubmit).not.toHaveBeenCalled();
   });
 });

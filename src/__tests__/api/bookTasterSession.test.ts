@@ -21,7 +21,11 @@ jest.mock("../../lib/contentfulClient", () => ({
 // Mailchimp or the database
 jest.mock("@mailchimp/mailchimp_marketing", () => ({
   setConfig: jest.fn(),
-  lists: { addListMember: jest.fn().mockResolvedValue({}) },
+  lists: {
+    addListMember: jest.fn().mockResolvedValue({}),
+    updateListMember: jest.fn().mockResolvedValue({}),
+    updateListMemberTags: jest.fn().mockResolvedValue({}),
+  },
 }));
 jest.mock("../../lib/dbConnect", () => jest.fn().mockResolvedValue(undefined));
 jest.mock("../../lib/tasters", () => ({
@@ -29,6 +33,10 @@ jest.mock("../../lib/tasters", () => ({
 }));
 jest.mock("../../lib/mailchimp", () => ({
   choirInterestId: jest.fn().mockResolvedValue(undefined),
+  contactId: (email: string) => `id-of-${email}`,
+}));
+jest.mock("../../lib/email/sendTasterBookingAlert", () => ({
+  sendTasterBookingAlert: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock("../../lib/metaConversions", () => ({
@@ -195,4 +203,117 @@ describe("api/addProspectToMailchimp", () => {
       });
     }
   );
+});
+
+describe("Bookings Mailchimp doesn't simply add", () => {
+  /* eslint-disable @typescript-eslint/no-var-requires, global-require */
+  const { lists } = require("@mailchimp/mailchimp_marketing");
+  const { choirInterestId } = require("../../lib/mailchimp");
+  const { saveTasterBooking } = require("../../lib/tasters");
+  const {
+    sendTasterBookingAlert,
+  } = require("../../lib/email/sendTasterBookingAlert");
+  const { sendMetaEvent } = require("../../lib/metaConversions");
+  /* eslint-enable @typescript-eslint/no-var-requires, global-require */
+
+  const mailchimpSays = (title: string, detail = "") =>
+    lists.addListMember.mockRejectedValueOnce({
+      response: { body: { title, detail } },
+    });
+
+  const book = () =>
+    new Promise<{ status: number; message: string }>((resolve) => {
+      testApiHandler({
+        handler: bookTasterSession,
+        test: async ({ fetch }) => {
+          const res = await fetch({
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              firstName: "Jo",
+              lastName: "Ng",
+              email: "jo@example.com",
+              location: "Dorking",
+              elapsed_ms: 60000,
+              metaConsent: true,
+              fbp: "fb.1.1.1",
+            }),
+          });
+          resolve({ status: res.status, message: (await res.json()).message });
+        },
+      });
+    });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetSpamCounts();
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    // eslint-disable-next-line no-console
+    (console.error as jest.Mock).mockRestore();
+  });
+
+  it("books someone already on the list, without changing whether they're subscribed", async () => {
+    mailchimpSays("Member Exists");
+    choirInterestId.mockResolvedValueOnce("dorking-group");
+
+    expect(await book()).toEqual({
+      status: 200,
+      message: "Your session is booked 👍",
+    });
+    // Only the choir's group - no status, so an unsubscribe is respected
+    expect(lists.updateListMember).toHaveBeenCalledWith(
+      process.env.MAILCHIMP_LIST_ID,
+      "id-of-jo@example.com",
+      { interests: { "dorking-group": true } }
+    );
+    expect(lists.updateListMemberTags).toHaveBeenCalledWith(
+      process.env.MAILCHIMP_LIST_ID,
+      "id-of-jo@example.com",
+      { tags: [{ name: "Dorking Taster", status: "active" }] }
+    );
+    expect(sendTasterBookingAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ location: "Dorking", alreadyOnList: true })
+    );
+    // Not a new lead
+    expect(sendMetaEvent).not.toHaveBeenCalled();
+  });
+
+  it("keeps the booking when Mailchimp is down", async () => {
+    lists.addListMember.mockRejectedValueOnce(new Error("no answer"));
+    expect((await book()).status).toBe(200);
+    expect(sendTasterBookingAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ alreadyOnList: false })
+    );
+  });
+
+  it("only says sorry when the booking was recorded nowhere", async () => {
+    lists.addListMember.mockRejectedValue(new Error("no answer"));
+    sendTasterBookingAlert.mockRejectedValue(new Error("no email"));
+    // still saved in the database
+    expect((await book()).status).toBe(200);
+
+    saveTasterBooking.mockRejectedValueOnce(new Error("no database"));
+    const lost = await book();
+    expect(lost.status).toBe(500);
+    expect(lost.message).toMatch(/couldn't book/i);
+
+    lists.addListMember.mockResolvedValue({});
+    sendTasterBookingAlert.mockResolvedValue(undefined);
+  });
+
+  it("asks them to correct an email address Mailchimp refuses", async () => {
+    mailchimpSays("Invalid Resource", "Please provide a valid email address.");
+    expect(await book()).toEqual({
+      status: 400,
+      message: "Please provide a valid email address.",
+    });
+    expect(sendTasterBookingAlert).not.toHaveBeenCalled();
+  });
+
+  it("doesn't send the admin an email for an ordinary new booking", async () => {
+    expect((await book()).status).toBe(200);
+    expect(sendTasterBookingAlert).not.toHaveBeenCalled();
+  });
 });

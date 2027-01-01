@@ -41,7 +41,7 @@ type MailchimpMember = {
 };
 
 // Mailchimp finds a contact by the MD5 of their lower-case email
-const contactId = (email: string) =>
+export const contactId = (email: string) =>
   crypto.createHash("md5").update(email.toLowerCase().trim()).digest("hex");
 
 // Every group ("interest") in an audience, id -> name, across all its group

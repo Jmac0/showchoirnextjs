@@ -1,4 +1,3 @@
-import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import Logo from "src/components/Logo";
@@ -6,13 +5,17 @@ import Logo from "src/components/Logo";
 import type { NewMemberFormData } from "@/src/components/forms/NewMemberSignupForm";
 import { NewMemberSignUpForm } from "@/src/components/forms/NewMemberSignupForm";
 import { Nav } from "@/src/components/Navigation/Nav";
+import { PageMeta } from "@/src/components/PageMeta";
 import {
   CONTENTFUL_REVALIDATE_SECONDS,
   getChoirVenues,
   getPageData,
 } from "@/src/lib/contentfulClient";
 import { adTrackingFields } from "@/src/lib/cookieConsent";
+import { membershipPrices } from "@/src/lib/membershipPrices";
 import { choirNames, ChoirVenue } from "@/src/lib/venues";
+import { countEvent } from "@/src/lib/visitorStats";
+import styles from "@/src/styles/stage.module.css";
 
 import Footer from "../components/Footer";
 import useHttp from "../hooks/useHttp";
@@ -22,7 +25,8 @@ import type { PageItemType } from "../types/types";
 export default function MonthlyMembership({
   pathData,
   venues,
-}: PageItemType & { venues: ChoirVenue[] }) {
+  monthlyPrice,
+}: PageItemType & { venues: ChoirVenue[]; monthlyPrice: number }) {
   const router = useRouter();
   const {
     loading,
@@ -57,6 +61,7 @@ export default function MonthlyMembership({
     const redirectUser = async () => {
       if (responseData && responseData.authorisation_url) {
         setMessage("Redirecting");
+        countEvent("Join started", { membership: "Monthly" });
         await router.push(responseData.authorisation_url);
       }
     };
@@ -74,21 +79,33 @@ export default function MonthlyMembership({
 
   return (
     <div className="flex h-screen flex-col">
-      <Head>
-        <title>Join Show Choir</title>
-        <meta
-          name="Join Show Choir"
-          content="Show Choir Surrey's premier musical theatre choir"
-        />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <PageMeta
+        title="Join Show Choir | Monthly Membership"
+        description={`Join Show Choir Surrey for £${monthlyPrice} a month by Direct Debit. Sing at any of our choirs, any week. No auditions, no tie-in, cancel any time.`}
+        path="/monthly-membership"
+      />
       <Logo color="gold" />
 
       <Nav pathData={pathData} />
 
       <main className="mb-0 mt-16 flex w-full flex-col items-center bg-transparent md:mt-2">
-        <header className="mb-10">
+        <header className="flex w-full flex-col items-center px-4 text-center">
           <h1>Monthly Membership</h1>
+          {/* what they're signing up to, on the gold ticket used for prices */}
+          <div
+            className={`${styles.ticket} mt-4 w-full max-w-xl px-7 py-3 text-black`}
+          >
+            <div className="border-y-2 border-dashed border-black/40 py-3">
+              <p
+                className={`${styles.display} m-0 text-3xl text-black md:text-4xl`}
+              >
+                £{monthlyPrice} a month
+              </p>
+              <p className="m-0 mt-1 text-sm font-bold leading-snug text-black md:text-base">
+                Any of our choirs, any week. No tie-in, cancel any time.
+              </p>
+            </div>
+          </div>
         </header>
 
         {/* Remade once the link's ?code= can be read (after the page loads),
@@ -129,7 +146,11 @@ export async function getStaticProps() {
   const venues = await getChoirVenues();
 
   return {
-    props: { pathData, venues },
+    props: {
+      pathData,
+      venues,
+      monthlyPrice: membershipPrices().monthlyPrice,
+    },
     revalidate: CONTENTFUL_REVALIDATE_SECONDS,
   };
 }

@@ -17,7 +17,7 @@ import { PageItemType } from "../types/types";
 // it). Written to match what the website and app actually collect - if a new
 // service or form is added (e.g. analytics), update this page and the date.
 
-const UPDATED = "13 November 2026";
+const UPDATED = "31 December 2026";
 const CONTACT_EMAIL = "info@show-choir.co.uk";
 
 type Section = { title: string; body: React.ReactNode };
@@ -89,6 +89,13 @@ const SECTIONS: Section[] = [
           completes.
         </li>
         <li>
+          <b>Visitor statistics, only if you accept on the cookie banner:</b>{" "}
+          the public pages you visit, the website or ad that brought you, your
+          type of device and browser, your rough location, and whether you
+          booked a taster (and at which choir) or started to join. No names or
+          email addresses.
+        </li>
+        <li>
           <b>Your email, only if you tick the optional box about Meta:</b> a
           scrambled (hashed) copy, and a record of your answer and when you gave
           it.
@@ -138,6 +145,10 @@ const SECTIONS: Section[] = [
           Show Choir.
         </li>
         <li>
+          If you accept visitor statistics: seeing which pages and ads lead
+          people to come and sing with us, so we can improve the website.
+        </li>
+        <li>
           If you tick the optional box about Meta: helping us show our ads to
           people with similar interests to our members, and avoid showing them
           to you.
@@ -168,10 +179,10 @@ const SECTIONS: Section[] = [
             (you can opt out at any time).
           </li>
           <li>
-            <b>Consent</b> - advertising cookies and telling Meta about bookings
-            and joins, only if you choose Accept. You can change your mind at
-            any time using &quot;Cookie settings&quot; at the bottom of each
-            page.
+            <b>Consent</b> - visitor statistics, advertising cookies and telling
+            Meta about bookings and joins, only if you choose Accept. You can
+            change your mind at any time using &quot;Cookie settings&quot; at
+            the bottom of each page.
           </li>
           <li>
             <b>Consent</b> - sharing your email with Meta, only if you tick the
@@ -208,7 +219,8 @@ const SECTIONS: Section[] = [
             <b>Resend</b> - sending emails from the website
           </li>
           <li>
-            <b>Vercel</b> - hosting the website
+            <b>Vercel</b> - hosting the website, and visitor statistics if you
+            accept them
           </li>
           <li>
             <b>MongoDB Atlas</b> - our database, stored in Ireland
@@ -287,7 +299,12 @@ const SECTIONS: Section[] = [
           With your permission, we also use Meta&apos;s advertising cookies on
           our public pages, never on members&apos; pages. If you reject them, or
           change your mind using &quot;Cookie settings&quot; at the bottom of
-          each page, we stop and remove them. We don&apos;t use analytics.
+          each page, we stop and remove them.
+        </p>
+        <p>
+          The same choice covers our visitor statistics, from Vercel. They
+          don&apos;t use cookies, but we still only count your visit if you
+          accept, and never on members&apos; pages.
         </p>
         <p>
           Pages with a map show a Google map, and the website loads a font from

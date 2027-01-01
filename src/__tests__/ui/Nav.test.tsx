@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 // import { PageItemType } from "@/src/types/types";
 import { useSession as mockUseSession } from "next-auth/react";
 
@@ -17,12 +18,10 @@ const pathData: PageItemType = [
   { slug: "contact", displayText: "Contact", order: 7 },
 ];
 
+// the same object every time, like the real one: a new one closes the menu
+const mockRouter = { pathname: "/" };
 jest.mock("next/router", () => ({
-  useRouter() {
-    return {
-      pathname: "",
-    };
-  },
+  useRouter: () => mockRouter,
 }));
 // Typecast the mock function to allow mockReturnValue
 const useSession = mockUseSession as jest.Mock;
@@ -49,5 +48,50 @@ describe("Navigation component", () => {
     expect(screen.getAllByRole("link", { name: /join/i })).toHaveLength(2);
     expect(screen.getAllByRole("link", { name: /login/i })).toHaveLength(2);
     expect(screen.getAllByRole("link", { name: /contact/i })).toHaveLength(2);
+  });
+
+  describe("Book a free taster", () => {
+    const bookLinks = () =>
+      screen.queryAllByRole("link", { name: "Book a free taster" });
+    const scrollTo = window.scrollTo as jest.Mock;
+    beforeEach(() => {
+      mockRouter.pathname = "/";
+      scrollTo.mockReset();
+    });
+
+    it("goes to the home page's form from a page without one", () => {
+      render(<Nav pathData={pathData} />);
+      expect(bookLinks()).toHaveLength(2);
+      bookLinks().forEach((link) =>
+        expect(link).toHaveAttribute("href", "/#book")
+      );
+    });
+
+    it("closes the phone menu, then goes to the page's own form", async () => {
+      render(
+        <>
+          <Nav pathData={pathData} />
+          <section id="book" />
+        </>
+      );
+      await userEvent.click(screen.getByTestId("hamburger-icon"));
+      expect(document.body.style.position).toBe("fixed");
+      scrollTo.mockImplementation(() =>
+        // pinned = it couldn't scroll yet
+        expect(document.body.style.position).toBe("")
+      );
+      await userEvent.click(bookLinks()[0]);
+      // back to where they were, then to the form
+      expect(scrollTo).toHaveBeenCalledTimes(2);
+    });
+
+    it.each(["/members/dashboard", "/monthly-membership"])(
+      "isn't on %s",
+      (pathname) => {
+        mockRouter.pathname = pathname;
+        render(<Nav pathData={pathData} />);
+        expect(bookLinks()).toHaveLength(0);
+      }
+    );
   });
 });

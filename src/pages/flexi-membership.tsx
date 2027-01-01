@@ -13,6 +13,7 @@ import {
 } from "@/src/lib/contentfulClient";
 import { adTrackingFields } from "@/src/lib/cookieConsent";
 import { ChoirVenue } from "@/src/lib/venues";
+import { countEvent } from "@/src/lib/visitorStats";
 
 import Footer from "../components/Footer";
 import useHttp from "../hooks/useHttp";
@@ -48,6 +49,7 @@ export default function FlexiMembership({
     // check the response and redirect to the stripe payment page
     if (responseData?.sessionUrl) {
       setMessage("Redirecting");
+      countEvent("Join started", { membership: "Flexi" });
       router.push(responseData.sessionUrl);
     }
   }, [responseData, router, setMessage]);

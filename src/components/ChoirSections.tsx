@@ -467,7 +467,8 @@ export function ChoirTestimonials({
   town,
   testimonials,
 }: {
-  town: string;
+  // not given on the home page, where each quote says its own town
+  town?: string;
   testimonials: Testimonial[];
 }) {
   if (!testimonials.length) return null;
@@ -481,7 +482,7 @@ export function ChoirTestimonials({
           for it
         </h2>
         <div className="flex flex-wrap justify-center gap-6">
-          {testimonials.slice(0, 3).map(({ quote, name }) => (
+          {testimonials.slice(0, 3).map(({ quote, name, town: quoteTown }) => (
             <figure
               key={quote}
               className="m-0 flex w-full flex-col justify-between rounded-3xl border-2 border-lightGold bg-black p-6 transition hover:shadow-[0_0_25px_rgba(222,204,120,0.45)] md:w-[calc(33.333%-1rem)]"
@@ -490,7 +491,7 @@ export function ChoirTestimonials({
                 &ldquo;{quote}&rdquo;
               </blockquote>
               <figcaption className="mt-4 text-sm italic text-gray-300">
-                {name ? `${name}, ` : ""}Show Choir {town}
+                {name ? `${name}, ` : ""}Show Choir {quoteTown ?? town}
               </figcaption>
             </figure>
           ))}
@@ -499,6 +500,8 @@ export function ChoirTestimonials({
     </section>
   );
 }
+
+ChoirTestimonials.defaultProps = { town: undefined };
 
 // Links to the other choirs' pages, in the order set in Contentful, so a new
 // choir appears here by itself. Helps people (and search engines) find the

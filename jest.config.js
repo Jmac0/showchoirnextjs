@@ -22,6 +22,9 @@ const config = {
 
     "^.+\\.(jpg|jpeg|png|gif|webp|avif|svg)$":
       "<rootDir>/__mocks__/file-mock.js",
+    // Jest would pick its browser build, which it can't read
+    "^@vercel/analytics$":
+      "<rootDir>/node_modules/@vercel/analytics/dist/index.js",
     "react-markdown":
       "<rootDir>/node_modules/react-markdown/react-markdown.min.js",
   },

@@ -13,7 +13,8 @@ import {
 const BUTTON =
   "rounded-md border-2 border-lightGold px-5 py-2 font-bold text-lightGold hover:bg-lightGold hover:text-black";
 
-// Asks visitors whether Meta's advertising cookies may be used. Accept and
+// Asks visitors whether their visit may be counted (VisitorStats) and Meta's
+// advertising cookies used. Accept and
 // Reject deliberately look the same: the ICO expects saying no to be as easy as
 // saying yes. Doesn't ask on private pages, where Meta never runs anyway -
 // unless someone opens it from the footer's "Cookie settings" link.
@@ -46,9 +47,10 @@ export function CookieBanner() {
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-xl border-2 border-lightGold bg-lightBlack p-4 text-sm text-gray-200 md:flex-row md:items-center">
         <p className="m-0 flex-1 p-0 text-left">
-          Can we use Meta (Facebook) advertising cookies? They help us see which
-          ads work and reach more people who&apos;d love to sing with us. Say no
-          and the site works just the same. See our{" "}
+          Can we count your visit, and use Meta (Facebook) advertising cookies?
+          It helps us see which pages and ads work, and reach more people
+          who&apos;d love to sing with us. Say no and the site works just the
+          same. See our{" "}
           <Link className="underline" href="/privacy-policy#cookies">
             privacy policy
           </Link>

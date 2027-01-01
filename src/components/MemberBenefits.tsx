@@ -6,7 +6,9 @@ import stageImage from "@/public/glitter-from-sky.png";
 import styles from "@/src/styles/stage.module.css";
 
 import { extractListItemsFromContentful } from "../lib/helpers/extractListItemsFromContent";
+import { Testimonial } from "../lib/testimonials";
 import { VenueType } from "../types/types";
+import { ChoirTestimonials } from "./ChoirSections";
 import BookTasterFrom from "./forms/BookTasterForm";
 
 type ContentWithListType = {
@@ -17,8 +19,14 @@ type ContentWithListType = {
 type Props = {
   content: ContentWithListType;
   venues?: VenueType[];
+  // members' quotes, shown just before the booking form (hidden if none)
+  testimonials?: Testimonial[];
 };
-export default function MemberBenefits({ content, venues = [] }: Props) {
+export default function MemberBenefits({
+  content,
+  venues = [],
+  testimonials = [],
+}: Props) {
   const memberBenefitsList = extractListItemsFromContentful(content);
 
   return (
@@ -56,6 +64,8 @@ export default function MemberBenefits({ content, venues = [] }: Props) {
         </div>
       </section>
 
+      <ChoirTestimonials testimonials={testimonials} />
+
       <section
         id="book"
         className={`${styles.spotlight} relative w-full scroll-mt-4 overflow-hidden bg-black px-4 pb-16 pt-20 md:px-10`}
@@ -92,4 +102,5 @@ export default function MemberBenefits({ content, venues = [] }: Props) {
 
 MemberBenefits.defaultProps = {
   venues: [],
+  testimonials: [],
 };

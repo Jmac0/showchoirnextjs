@@ -27,14 +27,11 @@ const postCodeRegex = /^[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}$/i;
 const schema = yup
   .object()
   .shape({
-    firstName: yup
-      .string()
-      .required("Please enter your first name")
-      .min(3, "MUST be at least 3 characters long"),
+    firstName: yup.string().trim().required("Please enter your first name"),
     lastName: yup
       .string()
+      .trim()
       .required("Please enter your last name")
-      .min(3, "MUST be at least 3 characters long")
       /* compare  first and last name fields */
       .test(
         "match",
@@ -50,11 +47,6 @@ const schema = yup
     townOrCity: yup
       .string()
       .required("Please enter your town")
-      .min(3, "MUST be at least 3 characters long"),
-    county: yup
-      .string()
-      .lowercase()
-      .required("Please enter your county")
       .min(3, "MUST be at least 3 characters long"),
     postCode: yup
       .string()
@@ -261,6 +253,7 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
               type="text"
               id="first_name"
+              autoComplete="given-name"
               {...register("firstName")}
             />
           </div>
@@ -283,6 +276,7 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
               type="text"
               id="last_name"
+              autoComplete="family-name"
               {...register("lastName")}
             />
           </div>
@@ -306,6 +300,7 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
               type="text"
               id="street_address"
+              autoComplete="street-address"
               {...register("streetAddress", {
                 required: "Street address is required",
               })}
@@ -331,31 +326,8 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
               type="text"
               id="town_city"
+              autoComplete="address-level2"
               {...register("townOrCity")}
-            />
-          </div>
-        </div>
-
-        <div className="my-2 flex flex-col md:flex-row">
-          <label className="mt-4 w-32" htmlFor="county">
-            County *
-          </label>
-
-          <div className="flex w-full flex-col md:w-9/12">
-            <div className="mb-0.5 md:h-5">
-              {errors.county && (
-                <span role="alert" className="flex text-xs text-red-400 ">
-                  {errors.county.message}
-                </span>
-              )}
-            </div>
-
-            <input
-              autoCapitalize="sentences"
-              className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
-              type="text"
-              id="county"
-              {...register("county")}
             />
           </div>
         </div>
@@ -378,6 +350,7 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
               type="text"
               id="post_code"
+              autoComplete="postal-code"
               {...register("postCode")}
             />
           </div>
@@ -401,6 +374,7 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black md:w-2/3"
               type="tel"
               id="phone_number"
+              autoComplete="tel"
               {...register("phoneNumber")}
             />
           </div>
@@ -428,6 +402,7 @@ export function NewMemberSignUpForm({
               className="w-full rounded py-2 pl-2 text-base text-black read-only:bg-gray-300 md:w-2/3"
               type="email"
               id="email"
+              autoComplete="email"
               // Existing members: the email their invite was sent to (and
               // that GoCardless knows them by) - can't be changed here
               readOnly={existingMember}

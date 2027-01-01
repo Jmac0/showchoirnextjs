@@ -2,10 +2,11 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { getChoirVenues } from "@/src/lib/contentfulClient";
 import dbConnect from "@/src/lib/dbConnect";
+import { sendTasterBookingAlert } from "@/src/lib/email/sendTasterBookingAlert";
 import { rejectSpam } from "@/src/lib/helpers/formSpamCheck";
 import { MAX_NAME_LENGTH } from "@/src/lib/helpers/formSpamShared";
 import { validateFormData } from "@/src/lib/helpers/validateFormData";
-import { choirInterestId } from "@/src/lib/mailchimp";
+import { choirInterestId, contactId } from "@/src/lib/mailchimp";
 import {
   attributionFromRequest,
   sendMetaEvent,
@@ -17,6 +18,7 @@ import { choirNames } from "@/src/lib/venues";
 const mailchimp = require("@mailchimp/mailchimp_marketing");
 
 const listId = process.env.MAILCHIMP_LIST_ID;
+const SUCCESS_MESSAGE = "Your session is booked 👍";
 
 // A tag on everyone who books a taster, so each choir's bookers can be picked
 // out in Mailchimp and sent that choir's emails. Choir names as in lib/venues.ts
@@ -36,7 +38,30 @@ mailchimp.setConfig({
   server: process.env.MAILCHIMP_SERVER_PREFIX,
 });
 
-// eslint-disable-next-line consistent-return
+type MailchimpError = {
+  response?: { body?: { title?: string; detail?: string } };
+};
+
+// Someone already on the Prospects list (they've booked before, or used to be
+// a member) books again: add this choir's group and tag. Their status isn't
+// touched, so anyone who unsubscribed stays unsubscribed.
+async function addChoirToContact(
+  email: string,
+  location: string,
+  interestId?: string
+) {
+  if (interestId) {
+    await mailchimp.lists.updateListMember(listId, contactId(email), {
+      interests: { [interestId]: true },
+    });
+  }
+  if (TASTER_TAGS[location]) {
+    await mailchimp.lists.updateListMemberTags(listId, contactId(email), {
+      tags: [{ name: TASTER_TAGS[location], status: "active" }],
+    });
+  }
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -77,7 +102,7 @@ export default async function handler(
       res,
       form: "taster",
       texts: [firstName, lastName],
-      successMessage: "Your session is booked 👍",
+      successMessage: SUCCESS_MESSAGE,
     })
   ) {
     return;
@@ -98,9 +123,11 @@ export default async function handler(
   // Save the booking, so GAs see it on the choir's "Taster bookings" list in
   // the app (lib/tasters.ts). Never stops the booking - Mailchimp sends the
   // email as before.
+  let recorded = false;
   try {
     await dbConnect();
     await saveTasterBooking({ firstName, lastName, email, location });
+    recorded = true;
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error("💥 Saving taster booking failed:", (error as Error).message);
@@ -112,47 +139,81 @@ export default async function handler(
     location
   ).catch(() => undefined);
 
-  //  If all OK, add to a prospects' list
-  await mailchimp.lists
-    .addListMember(listId, {
-      email_address: req.body.email,
+  // If all OK, add to the prospects' list
+  let alreadyOnList = false;
+  try {
+    await mailchimp.lists.addListMember(listId, {
+      email_address: email,
       status: "subscribed",
       merge_fields: {
-        FNAME: req.body.firstName,
-        LNAME: req.body.lastName,
+        FNAME: firstName,
+        LNAME: lastName,
       },
       ...(locationInterestId && {
         interests: { [locationInterestId]: true },
       }),
       ...(TASTER_TAGS[location] && { tags: [TASTER_TAGS[location]] }),
-    })
-    .then(async () => {
-      // A new booking: tell Meta, if they accepted cookies on the website
-      const attribution = attributionFromRequest(req);
-      if (attribution) {
-        await sendMetaEvent({ eventName: "Lead", email, attribution });
-      }
-      // If email added OK, send the subscribed message
-      // back
-      return res.status(200).json({
-        message: "Your session is booked 👍",
-      });
-    })
-    .catch(
-      (err: { response?: { body?: { title?: string; detail?: string } } }) => {
-        // Handle errors returned by Mailchimp - err.response may be
-        // missing entirely (e.g. network error, bad Mailchimp config)
-        // rather than a normal HTTP error response, so guard against that
-        console.log(err.response);
-        const { title, detail } = err.response?.body ?? {};
-        // change the error message to friendly one
-        let message;
-        if (title === "Member Exists") {
-          message = "It looks like you have already booked taster.";
-        } else {
-          message = detail || "There seems to be a technical problem!";
-        }
-        return res.status(400).json({ message });
-      }
-    );
+    });
+    // A new booking: tell Meta, if they accepted cookies on the website
+    const attribution = attributionFromRequest(req);
+    if (attribution) {
+      await sendMetaEvent({ eventName: "Lead", email, attribution });
+    }
+    res.status(200).json({ message: SUCCESS_MESSAGE });
+    return;
+  } catch (err) {
+    // response may be missing entirely (e.g. network error, bad Mailchimp
+    // config) rather than a normal HTTP error
+    const { title, detail } = (err as MailchimpError).response?.body ?? {};
+    // Mailchimp doesn't believe the email address: they can correct it
+    if (title === "Invalid Resource") {
+      res.status(400).json({ message: detail || "Please check your details" });
+      return;
+    }
+    alreadyOnList = title === "Member Exists";
+    if (!alreadyOnList) {
+      // eslint-disable-next-line no-console
+      console.error(
+        "💥 Mailchimp couldn't add a taster booking:",
+        title || (err as Error).message
+      );
+    }
+  }
+
+  // Booking again is fine, and a Mailchimp problem mustn't lose a booking:
+  // tell the admin, so somebody knows they're coming
+  if (alreadyOnList) {
+    try {
+      await addChoirToContact(email, location, locationInterestId);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(
+        "💥 Mailchimp couldn't update a repeat booking:",
+        (err as MailchimpError).response?.body?.title || (err as Error).message
+      );
+    }
+  }
+  try {
+    await sendTasterBookingAlert({
+      firstName,
+      lastName,
+      email,
+      location,
+      alreadyOnList,
+    });
+    recorded = true;
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error("💥 Taster booking alert failed:", (err as Error).message);
+  }
+
+  if (recorded) {
+    res.status(200).json({ message: SUCCESS_MESSAGE });
+    return;
+  }
+  // Nobody would know about it, so don't say it's booked
+  res.status(500).json({
+    message:
+      "Sorry, we couldn't book your session. Please try again, or call Angela on 07957 928099.",
+  });
 }

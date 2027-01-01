@@ -117,7 +117,7 @@ export default function Slug({ currentPage, pathData, venues, slug }: Props) {
       {title === "Get the feel good factor!" && (
         <span className="">
           <HeroVideo
-            videoUrl="/Hero-Vid.mov"
+            videoUrl="/hero.mp4"
             heroTxt={heroTextOne}
             subTxt={contentOne}
             isBookingOpen={isBookingOpen}
@@ -324,6 +324,7 @@ export async function getStaticProps({ params }: GetStaticPropsContext) {
     googleMap: venue.fields.googleMap,
     order: venue.fields.order,
     time: venue.fields.time,
+    parking: venue.fields.parking,
     slug: venue.fields.slug,
   }));
   const { items } = res;

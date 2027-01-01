@@ -2,17 +2,21 @@ import { useSyncExternalStore } from "react";
 
 // The visitor's answer to the cookie banner (components/CookieBanner.tsx). The
 // law asks for a yes before advertising cookies are set, so nothing from Meta
-// runs until this says "accepted". The login cookie is essential, so it isn't
+// runs until this says "accepted", and nor do the visitor statistics
+// (components/VisitorStats.tsx). The login cookie is essential, so it isn't
 // part of this. Runs in the browser, so no server-only code here.
 
 export type CookieChoice = "accepted" | "rejected";
 
-const CHOICE_COOKIE = "show_choir_cookie_choice";
+// The number goes up when the banner asks about something new, so everyone is
+// asked again: a yes to Meta's cookies wasn't a yes to visitor statistics
+const CHOICE_COOKIE = "show_choir_cookie_choice_2";
+const OLD_CHOICE_COOKIE = "show_choir_cookie_choice";
 const SIX_MONTHS_IN_SECONDS = 60 * 60 * 24 * 182;
 const CHOICE_CHANGED = "show-choir-cookie-choice-changed";
 const OPEN_SETTINGS = "show-choir-open-cookie-settings";
 
-// Never tracked: private pages, and links that carry someone's encrypted email
+// Never tracked (by Meta or the visitor statistics): private pages, and links that carry someone's encrypted email
 // or a reset token in the address - the pixel sends Meta the page address.
 // /direct-debit-thanks is where the app sends members, and the app promises
 // not to track them.
@@ -60,6 +64,7 @@ function deleteMetaCookies() {
 export function saveCookieChoice(choice: CookieChoice) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${CHOICE_COOKIE}=${choice}; Max-Age=${SIX_MONTHS_IN_SECONDS}; Path=/; SameSite=Lax${secure}`;
+  document.cookie = `${OLD_CHOICE_COOKIE}=; Max-Age=0; Path=/`;
   if (choice === "rejected") deleteMetaCookies();
   window.dispatchEvent(new Event(CHOICE_CHANGED));
 }
