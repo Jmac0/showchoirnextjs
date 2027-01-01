@@ -10,6 +10,7 @@ import logo from "@/public/logo.png";
 import oklahomaImage from "@/public/oklahoma.jpg";
 import Footer from "@/src/components/Footer";
 import BookTasterFrom from "@/src/components/forms/BookTasterForm";
+import { GoogleReviews } from "@/src/components/GoogleReviews";
 import { Nav } from "@/src/components/Navigation/Nav";
 import {
   BookButton,
@@ -240,6 +241,8 @@ export default function Venue({
             </div>
           </div>
         </section>
+
+        <GoogleReviews town={town} />
 
         {/* ---------- Booking form ---------- */}
         <section
