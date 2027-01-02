@@ -7,6 +7,7 @@ import { Hero } from "@/src/components/Hero";
 import { jsonLdScript } from "@/src/components/JsonLd";
 import { Nav } from "@/src/components/Navigation/Nav";
 import { PageMeta } from "@/src/components/PageMeta";
+import { RaveReviews } from "@/src/components/RaveReviews";
 import { PhoneBookBar } from "@/src/components/StageElements";
 import {
   CONTENTFUL_REVALIDATE_SECONDS,
@@ -100,6 +101,7 @@ export default function Home({
         />
         <Nav pathData={pathData} />
       </section>
+      <RaveReviews />
       <FeatureBar featureData={featureData} />
       <MemberBenefits
         content={memberBenefitsTxt}
