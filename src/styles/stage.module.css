@@ -195,6 +195,20 @@
   }
 }
 
+/* The home page's reviews: a row that slides sideways and settles on a card.
+   No scroll bar, as the next card peeking in (phones) and the arrows show
+   there's more */
+.reviewRow {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.reviewRow::-webkit-scrollbar {
+  display: none;
+}
+
 /* A soft pool of stage light behind a section */
 .spotlight {
   background: radial-gradient(
